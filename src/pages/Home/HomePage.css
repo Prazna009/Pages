@@ -1,0 +1,531 @@
+/* Calm, spacious, scrollable Home page (Paper Window–inspired) */
+
+.hm-page {
+  min-height: 100vh;
+  background-color: var(--bg-page);
+  color: #2e3428;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Subtle warm cotton-paper grain overlay */
+.hm-page::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+.hm-wash {
+  position: relative;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse 68% 420px at 50% 0%,
+    rgba(246, 213, 142, 0.22) 0%,
+    transparent 74%
+  );
+}
+
+/* Shared quiet underline links (no button chrome!) */
+.hm-quiet-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #6c6556;
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.hm-quiet-link:hover {
+  color: #2e3428;
+}
+
+.hm-quiet-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 1px;
+  background: #2e3428;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 200ms ease;
+}
+
+.hm-quiet-link:hover::after {
+  transform: scaleX(1);
+}
+
+/* 1. Top Header */
+.hm-header {
+  max-width: 896px;
+  margin: 0 auto;
+  padding: 32px 40px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hm-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: #2e3428;
+}
+
+.hm-brand-word {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.hm-settings-link {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+/* 2. Airy Welcome Hero */
+.hm-hero {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 76px 32px 88px;
+  text-align: center;
+}
+
+.hm-eyebrow {
+  margin: 0 0 18px;
+  font-size: 0.69rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: #6c6556;
+}
+
+.hm-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(2.25rem, 5vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: #2e3428;
+}
+
+.hm-subtitle {
+  margin: 20px auto 0;
+  max-width: 440px;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: #6c6556;
+}
+
+.hm-cta-wrap {
+  margin-top: 34px;
+  display: flex;
+  justify-content: center;
+}
+
+.hm-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: none;
+  border-radius: 999px;
+  padding: 12px 28px;
+  background-color: #364025;
+  color: #fcfaf4;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 8px 20px -12px rgba(46, 52, 40, 0.45);
+  transition: background-color 160ms ease, transform 140ms ease;
+}
+
+.hm-cta-btn:hover {
+  background-color: #465331;
+  transform: translateY(-1px);
+}
+
+.hm-mood-hint {
+  margin-top: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #7d7565;
+}
+
+.hm-mood-hint-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+}
+
+/* 4. Month at a Glance Strip */
+.hm-month-strip {
+  border-top: 1px solid rgba(46, 52, 40, 0.13);
+  border-bottom: 1px solid rgba(46, 52, 40, 0.13);
+  background-color: rgba(236, 227, 214, 0.45);
+}
+
+.hm-month-strip-inner {
+  max-width: 896px;
+  margin: 0 auto;
+  padding: 32px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.hm-strip-label {
+  margin: 0 0 4px;
+  font-size: 0.69rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: #6c6556;
+}
+
+.hm-strip-stats {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #6c6556;
+}
+
+.hm-strip-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.hm-strip-squares {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hm-strip-square {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgba(46, 52, 40, 0.08);
+}
+
+.hm-strip-square.is-empty {
+  background-color: rgba(236, 227, 214, 0.7);
+  border: 1px dashed #c0b6a2;
+  box-shadow: none;
+}
+
+.hm-strip-link {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* 5. Paper Window–Style Earlier Pages Ledger */
+.hm-ledger-section {
+  max-width: 768px;
+  margin: 0 auto;
+  padding: 86px 40px 64px;
+}
+
+.hm-ledger-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(46, 52, 40, 0.13);
+}
+
+.hm-ledger-eyebrow {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.69rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: #6c6556;
+}
+
+.hm-ledger-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.9rem;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  color: #2e3428;
+}
+
+.hm-ledger-hint {
+  font-size: 0.75rem;
+  font-style: italic;
+  color: #7d7565;
+}
+
+.hm-ledger-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hm-ledger-item {
+  border-bottom: 1px solid rgba(46, 52, 40, 0.13);
+}
+
+.hm-ledger-row {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 20px 0;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  transition: transform 240ms ease;
+}
+
+.hm-ledger-row:hover {
+  transform: translateX(6px);
+}
+
+.hm-ledger-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+}
+
+.hm-ledger-left {
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+  min-width: 0;
+}
+
+.hm-ledger-date {
+  width: 56px;
+  flex-shrink: 0;
+  font-size: 0.69rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #7d7565;
+  font-variant-numeric: tabular-nums;
+}
+
+.hm-ledger-entry-title {
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  color: #2e3428;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hm-ledger-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.hm-ledger-mood {
+  font-size: 0.74rem;
+  color: #7d7565;
+}
+
+.hm-ledger-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(46, 52, 40, 0.1);
+}
+
+.hm-ledger-preview {
+  display: block;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  margin-top: 0;
+  padding-left: 80px;
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: #6c6556;
+  transition: max-height 300ms ease, opacity 280ms ease, margin-top 240ms ease;
+}
+
+.hm-ledger-row:hover .hm-ledger-preview,
+.hm-ledger-row:focus-visible .hm-ledger-preview {
+  max-height: 76px;
+  opacity: 1;
+  margin-top: 8px;
+}
+
+.hm-ledger-empty {
+  margin: 0;
+  padding: 36px 0;
+  text-align: center;
+  font-family: var(--font-heading);
+  font-style: italic;
+  color: #6c6556;
+}
+
+.hm-ledger-footer {
+  padding-top: 40px;
+  text-align: center;
+}
+
+.hm-browse-link {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-weight: 500;
+}
+
+/* 6. Quiet Endpaper Footer */
+.hm-footer {
+  margin-top: 28px;
+  border-top: 1px solid rgba(46, 52, 40, 0.13);
+  padding: 56px 24px 64px;
+  text-align: center;
+}
+
+.hm-footer-quote {
+  margin: 0 0 12px;
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: 0.92rem;
+  color: #6c6556;
+}
+
+.hm-footer-meta {
+  margin: 0;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #8e8675;
+}
+
+/* Responsive */
+@media (max-width: 680px) {
+  .hm-header {
+    padding: 22px 22px 12px;
+  }
+
+  .hm-hero {
+    padding: 54px 22px 64px;
+  }
+
+  .hm-month-strip-inner {
+    padding: 26px 22px;
+  }
+
+  .hm-ledger-section {
+    padding: 64px 22px 48px;
+  }
+
+  .hm-ledger-hint,
+  .hm-ledger-mood {
+    display: none;
+  }
+
+  .hm-ledger-left {
+    gap: 14px;
+  }
+
+  .hm-ledger-date {
+    width: 48px;
+  }
+
+  .hm-ledger-entry-title {
+    font-size: 1.06rem;
+  }
+
+  .hm-ledger-preview {
+    padding-left: 62px;
+  }
+}
+
+/* Dark theme overrides */
+html[data-theme='dark'] .hm-page {
+  background-color: #181A16;
+  color: #EFEAE0;
+}
+
+html[data-theme='dark'] .hm-wash {
+  background: radial-gradient(
+    ellipse 68% 420px at 50% 0%,
+    rgba(143, 163, 121, 0.14) 0%,
+    transparent 74%
+  );
+}
+
+html[data-theme='dark'] .hm-brand,
+html[data-theme='dark'] .hm-title,
+html[data-theme='dark'] .hm-ledger-title,
+html[data-theme='dark'] .hm-ledger-entry-title,
+html[data-theme='dark'] .hm-quiet-link:hover {
+  color: #EFEAE0;
+}
+
+html[data-theme='dark'] .hm-quiet-link::after {
+  background: #EFEAE0;
+}
+
+html[data-theme='dark'] .hm-quiet-link,
+html[data-theme='dark'] .hm-eyebrow,
+html[data-theme='dark'] .hm-subtitle,
+html[data-theme='dark'] .hm-strip-label,
+html[data-theme='dark'] .hm-strip-stats,
+html[data-theme='dark'] .hm-ledger-eyebrow,
+html[data-theme='dark'] .hm-ledger-hint,
+html[data-theme='dark'] .hm-ledger-date,
+html[data-theme='dark'] .hm-ledger-mood,
+html[data-theme='dark'] .hm-ledger-preview,
+html[data-theme='dark'] .hm-ledger-empty,
+html[data-theme='dark'] .hm-footer-quote,
+html[data-theme='dark'] .hm-mood-hint {
+  color: #B4AC9C;
+}
+
+html[data-theme='dark'] .hm-cta-btn {
+  background-color: #8FA379;
+  color: #151912;
+}
+
+html[data-theme='dark'] .hm-cta-btn:hover {
+  background-color: #A2B58C;
+}
+
+html[data-theme='dark'] .hm-month-strip {
+  background-color: rgba(34, 38, 30, 0.72);
+  border-top-color: #343A2E;
+  border-bottom-color: #343A2E;
+}
+
+html[data-theme='dark'] .hm-strip-square.is-empty {
+  background-color: rgba(46, 52, 40, 0.55);
+  border-color: #464E3E;
+}
+
+html[data-theme='dark'] .hm-ledger-head,
+html[data-theme='dark'] .hm-ledger-item,
+html[data-theme='dark'] .hm-footer {
+  border-color: #343A2E;
+}

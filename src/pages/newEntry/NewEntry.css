@@ -1,0 +1,16 @@
+.new-entry {
+  width: 100%;
+  min-height: 100vh;
+  padding: 36px 28px 64px;
+  box-sizing: border-box;
+  background-color: var(--bg-page);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+@media (max-width: 640px) {
+  .new-entry {
+    padding: 20px 16px 48px;
+  }
+}

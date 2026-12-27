@@ -1,0 +1,125 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap');
+
+/* page background (the dark brown behind the card) */
+body {
+    margin: 0;
+    background-color: #3B2418;
+}
+
+/* the card */
+.signup-container {
+    width: 380px;
+    max-width: calc(100% - 32px);
+    margin: 60px auto;
+    padding: 36px 32px;
+    box-sizing: border-box;
+
+    background-color: #F2E8DA;
+    color: #3B2418;
+    font-family: 'Fraunces', serif;
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+/* header */
+.signup-header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.signup-header h1 {
+    margin: 0 0 8px;
+    font-size: 38px;
+    font-weight: 600;
+}
+
+.signup-header span {
+    font-size: 16px;
+    color: #806B59;
+}
+
+.input-box {
+    position: relative;
+    width: 100%;
+    height: 50px;
+    margin: 20px 0;
+}
+
+.input-box input {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 0 45px 0 20px;
+
+    background: #E9DCCB;
+    border: 2px solid rgba(59, 36, 24, 0.2);
+    border-radius: 30px;
+    outline: none;
+
+    font-family: inherit;
+    font-size: 16px;
+    color: #3B2418;
+}
+
+.input-box input::placeholder {
+    color: #806B59;
+}
+
+.input-box input:focus {
+    border-color: #D9A66B;
+}
+
+/* icons inside the inputs */
+.input-icon {
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #806B59;
+    pointer-events: none;
+}
+
+.input-box input:focus ~ .input-icon {
+    color: #D9A66B;
+}
+
+/* button */
+.signup-form button {
+    width: 100%;
+    height: 45px;
+    margin-top: 8px;
+
+    background: #D9A66B;
+    color: #2A1E15;
+    border: none;
+    border-radius: 40px;
+
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.signup-form button:hover {
+    background: #E6B87F;
+}
+
+/* "Already have an account?" line */
+.signup-container > span {
+    display: block;
+    margin-top: 22px;
+    text-align: center;
+    font-size: 14px;
+    color: #806B59;
+}
+
+.signup-container > span a {
+    color: #3B2418;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.signup-container > span a:hover {
+    color: #D9A66B;
+    text-decoration: underline;
+}

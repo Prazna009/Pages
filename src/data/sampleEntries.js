@@ -1,0 +1,68 @@
+const sampleEntries = [
+    {
+        title: "Quiet morning before deadlines",
+        content: "Chai on the balcony before the street woke up. Read twenty pages without checking my phone once, and the whole morning felt twice as long in the best way.",
+        mood: "calm",
+        entryDate: "2026-12-25",
+        isFavorite: true,
+        isPrivate: false,
+    },
+    {
+        title: "Finished the new router layout",
+        content: "Finally got ProtectedRoute and MainLayout working cleanly together. Everything feels much easier to reason about now that the pages share one data layer.",
+        mood: "productive",
+        entryDate: "2026-12-24",
+        isFavorite: true,
+        isPrivate: false,
+    },
+    {
+        title: "Late night overthinking",
+        content: "Kept replaying tomorrow's schedule in my head instead of sleeping. Writing it down here helps remind me that most of these worries shrink by morning.",
+        mood: "anxious",
+        entryDate: "2026-12-22",
+        isFavorite: false,
+        isPrivate: true,
+    },
+    {
+        title: "Coffee & sketchbook downtown",
+        content: "Tried the little corner cafe I usually walk past. Spent an hour sketching layout ideas and talking with a friend—came home feeling genuinely energized.",
+        mood: "happy",
+        entryDate: "2026-12-19",
+        isFavorite: true,
+        isPrivate: false,
+    },
+    {
+        title: "Running on low battery",
+        content: "Too many small tasks stacked back-to-back today. Shutting the laptop early tonight and letting tomorrow handle tomorrow.",
+        mood: "tired",
+        entryDate: "2026-12-15",
+        isFavorite: false,
+        isPrivate: false,
+    },
+    {
+        title: "Frustrated with CSS alignment",
+        content: "Spent way too long chasing a single overflowing flex container before realizing one wrapper was missing min-width: 0. Stepping away for a walk cooled me down.",
+        mood: "angry",
+        entryDate: "2026-12-10",
+        isFavorite: false,
+        isPrivate: false,
+    },
+    {
+        title: "Missing home a little today",
+        content: "Heard an old song while making dinner and felt a sudden wave of nostalgia. Quiet evening overall, just needed to sit with it for a bit.",
+        mood: "sad",
+        entryDate: "2026-11-28",
+        isFavorite: false,
+        isPrivate: true,
+    },
+    {
+        title: "Sunday reset & clean desk",
+        content: "Cleared out old notebooks, watered the plants, and planned the week on paper. Ready for Monday without feeling rushed.",
+        mood: "calm",
+        entryDate: "2026-11-22",
+        isFavorite: false,
+        isPrivate: false,
+    },
+];
+
+export default sampleEntries;
