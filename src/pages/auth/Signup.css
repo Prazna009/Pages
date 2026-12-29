@@ -1,125 +1,155 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap');
-
-/* page background (the dark brown behind the card) */
-body {
-    margin: 0;
-    background-color: #3B2418;
+.wrapper {
+  width: 100%;
+  display: flex;
+  justify-content: center;
 }
 
-/* the card */
+/* ---------- Card ---------- */
 .signup-container {
-    width: 380px;
-    max-width: calc(100% - 32px);
-    margin: 60px auto;
-    padding: 36px 32px;
-    box-sizing: border-box;
-
-    background-color: #F2E8DA;
-    color: #3B2418;
-    font-family: 'Fraunces', serif;
-    border-radius: 16px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  width: 420px;
+  max-width: 100%;
+  margin: 24px auto;
+  padding: 34px 30px 28px;
+  box-sizing: border-box;
+  background-color: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-top: 4px solid var(--craft-pink);
+  border-radius: 10px;
+  color: var(--text-heading);
+  font-family: var(--font-body);
+  box-shadow: 0 14px 36px -20px rgba(35, 43, 54, 0.22);
 }
 
-/* header */
+/* ---------- Header ---------- */
 .signup-header {
-    text-align: center;
-    margin-bottom: 20px;
+  text-align: center;
+  margin-bottom: 22px;
 }
 
 .signup-header h1 {
-    margin: 0 0 8px;
-    font-size: 38px;
-    font-weight: 600;
+  margin: 0 0 6px;
+  font-family: var(--font-heading);
+  font-size: 2.2rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--text-heading);
 }
 
 .signup-header span {
-    font-size: 16px;
-    color: #806B59;
+  font-size: 0.92rem;
+  color: var(--text-muted);
 }
 
-.input-box {
-    position: relative;
-    width: 100%;
-    height: 50px;
-    margin: 20px 0;
+/* ---------- Inputs ---------- */
+.signup-container .input-box {
+  position: relative;
+  width: 100%;
+  margin: 14px 0;
 }
 
-.input-box input {
-    width: 100%;
-    height: 100%;
-    box-sizing: border-box;
-    padding: 0 45px 0 20px;
-
-    background: #E9DCCB;
-    border: 2px solid rgba(59, 36, 24, 0.2);
-    border-radius: 30px;
-    outline: none;
-
-    font-family: inherit;
-    font-size: 16px;
-    color: #3B2418;
+.signup-container .input-box label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 5px;
 }
 
-.input-box input::placeholder {
-    color: #806B59;
+.signup-container .input-box input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin-top: 5px;
+  box-sizing: border-box;
+  padding: 0 42px 0 14px;
+  background-color: var(--input-bg);
+  border: 1.5px solid var(--card-border);
+  border-radius: 6px;
+  outline: none;
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--text-heading);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
-.input-box input:focus {
-    border-color: #D9A66B;
+.signup-container .input-box input::placeholder {
+  color: var(--text-muted);
 }
 
-/* icons inside the inputs */
-.input-icon {
-    position: absolute;
-    right: 18px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #806B59;
-    pointer-events: none;
+.signup-container .input-box input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(245, 174, 194, 0.35);
 }
 
-.input-box input:focus ~ .input-icon {
-    color: #D9A66B;
+.signup-container .input-icon {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  color: var(--text-muted);
+  font-size: 15px;
+  pointer-events: none;
+  transition: color 150ms ease;
 }
 
-/* button */
+.signup-container .input-box input:focus ~ .input-icon {
+  color: var(--accent);
+}
+
+/* ---------- Button ---------- */
 .signup-form button {
-    width: 100%;
-    height: 45px;
-    margin-top: 8px;
-
-    background: #D9A66B;
-    color: #2A1E15;
-    border: none;
-    border-radius: 40px;
-
-    font-family: inherit;
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
+  width: 100%;
+  height: 44px;
+  margin-top: 8px;
+  background-color: var(--accent-strong);
+  color: var(--accent-fg);
+  border: none;
+  border-radius: 6px;
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 150ms ease, transform 100ms ease;
 }
 
-.signup-form button:hover {
-    background: #E6B87F;
+.signup-form button:hover:not(:disabled) {
+  filter: brightness(1.08);
 }
 
-/* "Already have an account?" line */
+.signup-form button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.signup-form button:active {
+  transform: scale(0.99);
+}
+
+/* ---------- Footer link ---------- */
 .signup-container > span {
-    display: block;
-    margin-top: 22px;
-    text-align: center;
-    font-size: 14px;
-    color: #806B59;
+  display: block;
+  margin-top: 20px;
+  text-align: center;
+  font-size: 0.86rem;
+  color: var(--text-muted);
 }
 
 .signup-container > span a {
-    color: #3B2418;
-    font-weight: 600;
-    text-decoration: none;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
 }
 
 .signup-container > span a:hover {
-    color: #D9A66B;
-    text-decoration: underline;
+  text-decoration: underline;
+}
+
+@media (max-width: 440px) {
+  .signup-container {
+    padding: 26px 20px;
+  }
 }

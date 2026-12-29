@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
@@ -9,81 +8,83 @@ import { FaLock } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
 
 import "./Sign_In.css";
-
 import { useAuth } from "../../context/AuthContext.jsx";
 
+function getLoginErrorMessage(error) {
+    const msg = error?.message?.toLowerCase() || "";
+
+    if (msg.includes("invalid login credentials")) {
+        return "Incorrect email or password.";
+    }
+    if (msg.includes("email not confirmed")) {
+        return "Please confirm your email address before signing in.";
+    }
+    if (msg.includes("rate limit") || msg.includes("too many")) {
+        return "Too many login attempts. Please wait a moment and try again.";
+    }
+    return error?.message || "Could not sign in. Please try again.";
+}
+
 const Login = () => {
-
     const navigate = useNavigate();
-
     const { login } = useAuth();
 
-    // Store form data
     const [formData, setFormData] = useState({
         email: "",
-        password: ""
+        password: "",
     });
 
-    // Remember me checkbox
     const [rememberMe, setRememberMe] = useState(false);
-
-    // Store errors
     const [error, setError] = useState("");
+    const [submitting, setSubmitting] = useState(false);
 
-    // Handle input changes
     function handleChange(e) {
         const { name, value } = e.target;
-
-        setFormData(prevData => ({
+        setFormData((prevData) => ({
             ...prevData,
-            [name]: value
+            [name]: value,
         }));
     }
 
-    // Handle login submission
-    function handleSubmit(e) {
+    async function handleSubmit(e) {
         e.preventDefault();
 
-        const { email, password } = formData;
+        const email = formData.email.trim();
+        const { password } = formData;
 
-        // Validate required fields
         if (!email || !password) {
             setError("Please fill in all fields.");
             return;
         }
 
-        // Validate password length
         if (password.length < 6) {
             setError("Password must contain at least 6 characters.");
             return;
         }
 
         setError("");
+        setSubmitting(true);
 
-        // Login logic will go here.
-        // Later, connect this to Supabase.
+        const { error: loginError } = await login(email, password);
 
-        console.log("Login details:", {
-            email,
-            password,
-            rememberMe
-        });
+        setSubmitting(false);
 
-        // After successful login:
-        login({ email });
+        if (loginError) {
+            setError(getLoginErrorMessage(loginError));
+            return;
+        }
+
         navigate("/");
     }
 
     return (
         <div className="login-container">
-
             <div className="login-header">
                 <h1>Pages</h1>
                 <span>Login to your Pages account</span>
             </div>
 
             <form onSubmit={handleSubmit} className="login-form">
-
                 <div className="input-box">
                     <input
                         type="email"
@@ -109,7 +110,6 @@ const Login = () => {
                 </div>
 
                 <div className="forgot-password">
-
                     <label>
                         <input
                             type="checkbox"
@@ -119,29 +119,22 @@ const Login = () => {
                         Remember me
                     </label>
 
-                    <Link to="/forgot-password">
-                        Forgot Password?
-                    </Link>
-
+                    <Link to="/forgot-password">Forgot Password?</Link>
                 </div>
 
                 {error && <p className="error-message">{error}</p>}
 
-                <button type="submit">
-                    Sign in
+                <button type="submit" disabled={submitting}>
+                    {submitting ? "Signing in..." : "Sign in"}
                 </button>
 
                 <Divider>New to Pages?</Divider>
 
-
                 <div className="create-account">
-                    <button 
-                        type="button" 
-                        onClick={() => navigate("/signup")}>
-                            Sign up
+                    <button type="button" onClick={() => navigate("/signup")}>
+                        Sign up
                     </button>
                 </div>
-
             </form>
         </div>
     );

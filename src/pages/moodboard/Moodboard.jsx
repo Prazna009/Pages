@@ -6,8 +6,15 @@ import MoodGrid from '../../Components/Moodboard/MoodGrid.jsx';
 export default function Moodboard() {
   const navigate = useNavigate();
   const { entries } = useEntries();
-  const { keepsakes, stickyNotes, settings, upsertKeepsake, updateStickyNote } =
-    useKeepsakes();
+  const {
+    keepsakes,
+    stickyNotes,
+    settings,
+    upsertKeepsake,
+    updateStickyNote,
+    uploadKeepsakePhoto,
+    removeKeepsakePhoto,
+  } = useKeepsakes();
 
   function handleOpenEntry(dateKey, existingEntry) {
     if (existingEntry?.id) {
@@ -26,6 +33,8 @@ export default function Moodboard() {
         settings={settings}
         onUpdateStickyNote={updateStickyNote}
         onUpdateKeepsake={upsertKeepsake}
+        onUploadKeepsakePhoto={uploadKeepsakePhoto}
+        onRemoveKeepsakePhoto={removeKeepsakePhoto}
         onOpenEntry={handleOpenEntry}
       />
     </div>

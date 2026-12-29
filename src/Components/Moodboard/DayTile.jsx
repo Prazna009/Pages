@@ -28,7 +28,7 @@ export default function DayTile({
 
   // Corner micro badges when a day holds more than one keepsake
   const extraIcons = [];
-  if (primaryType === 'photo' && hasEvent) extraIcons.push(keepsake.canonIcon || '⭐');
+  if (primaryType === 'photo' && hasEvent) extraIcons.push('⭐');
   if (primaryType === 'photo' && hasSong) extraIcons.push('🎵');
   if (primaryType === 'event' && hasSong) extraIcons.push('🎵');
 
@@ -92,7 +92,7 @@ export default function DayTile({
         {primaryType === 'event' && (
           <span className="mb-tile-event">
             <span className="mb-sticker-emoji" aria-hidden="true">
-              {keepsake.canonIcon || '⭐'}
+              ⭐
             </span>
             <span className="mb-hand-note">{keepsake.canonEvent}</span>
           </span>

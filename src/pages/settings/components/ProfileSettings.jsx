@@ -1,34 +1,18 @@
 import { useRef, useState } from 'react';
 import SettingsCard from './SettingsCard.jsx';
 
-function resizeImageToDataUrl(file, size = 160) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Could not read the selected image.'));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error('Please choose a valid image file.'));
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-        const side = Math.min(img.width, img.height);
-        const sx = (img.width - side) / 2;
-        const sy = (img.height - side) / 2;
-        ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
-        resolve(canvas.toDataURL('image/jpeg', 0.82));
-      };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-export default function ProfileSettings({ settings, email, onUpdate, onNotify }) {
+export default function ProfileSettings({
+  settings,
+  email,
+  onUpdate,
+  onUploadPhoto,
+  onRemovePhoto,
+  onNotify,
+}) {
   const fileInputRef = useRef(null);
   const [draftName, setDraftName] = useState(null);
   const [photoError, setPhotoError] = useState('');
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   const currentName = (settings.displayName || '').trim();
   const displayValue = draftName === null ? settings.displayName || '' : draftName;
@@ -48,18 +32,27 @@ export default function ProfileSettings({ settings, email, onUpdate, onNotify })
 
     try {
       setPhotoError('');
-      const dataUrl = await resizeImageToDataUrl(file, 160);
-      onUpdate({ photo: dataUrl });
+      setUploadingPhoto(true);
+      await onUploadPhoto(file);
       onNotify?.('Profile photo updated.');
     } catch (err) {
-      setPhotoError(err.message || 'Could not process that photo.');
+      setPhotoError(err.message || 'Could not upload that photo.');
+    } finally {
+      setUploadingPhoto(false);
     }
   }
 
-  function handleRemovePhoto() {
-    setPhotoError('');
-    onUpdate({ photo: '' });
-    onNotify?.('Profile photo removed.');
+  async function handleRemovePhoto() {
+    try {
+      setPhotoError('');
+      setUploadingPhoto(true);
+      await onRemovePhoto();
+      onNotify?.('Profile photo removed.');
+    } catch (err) {
+      setPhotoError(err.message || 'Could not remove photo.');
+    } finally {
+      setUploadingPhoto(false);
+    }
   }
 
   function handleSaveName(e) {
@@ -87,7 +80,7 @@ export default function ProfileSettings({ settings, email, onUpdate, onNotify })
               {photoError ? (
                 <span className="pg-inline-error">{photoError}</span>
               ) : (
-                'Resized to 160×160 before saving locally.'
+                'Resized to 160×160 and saved privately to your account.'
               )}
             </p>
           </div>
@@ -104,14 +97,16 @@ export default function ProfileSettings({ settings, email, onUpdate, onNotify })
           <button
             type="button"
             className="pg-btn pg-btn-secondary"
+            disabled={uploadingPhoto}
             onClick={() => fileInputRef.current?.click()}
           >
-            Upload
+            {uploadingPhoto ? 'Saving...' : 'Upload'}
           </button>
-          {settings.photo && (
+          {(settings.photo || settings.photoPath) && (
             <button
               type="button"
               className="pg-btn pg-btn-text"
+              disabled={uploadingPhoto}
               onClick={handleRemovePhoto}
             >
               Remove

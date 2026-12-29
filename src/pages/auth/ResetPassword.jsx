@@ -1,50 +1,59 @@
-
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 
 import "./ResetPassword.css";
+import { supabase } from "../../config/supabaseClient";
+
+function getResetErrorMessage(error) {
+    const msg = error?.message?.toLowerCase() || "";
+
+    if (msg.includes("same password") || msg.includes("different from the old")) {
+        return "New password must be different from your old password.";
+    }
+    if (msg.includes("weak") || msg.includes("characters") || msg.includes("length")) {
+        return "Password is too weak. Use at least 6 characters (mix letters and numbers).";
+    }
+    if (msg.includes("session") || msg.includes("expired") || msg.includes("missing")) {
+        return "Your reset link has expired. Please request a new one.";
+    }
+    return error?.message || "Could not update password. Please try again.";
+}
 
 const ResetPassword = () => {
+    const navigate = useNavigate();
 
-    // Store password fields
     const [formData, setFormData] = useState({
         password: "",
-        confirmPassword: ""
+        confirmPassword: "",
     });
 
-    // Store error and success messages
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
+    const [submitting, setSubmitting] = useState(false);
 
-    // Handle input changes
     function handleChange(e) {
         const { name, value } = e.target;
-
-        setFormData(prevData => ({
+        setFormData((prevData) => ({
             ...prevData,
-            [name]: value
+            [name]: value,
         }));
     }
 
-    // Handle form submission
-    function handleSubmit(e) {
+    async function handleSubmit(e) {
         e.preventDefault();
 
         const { password, confirmPassword } = formData;
 
-        // Validate required fields
         if (!password || !confirmPassword) {
             setError("Please fill in both fields.");
             return;
         }
 
-        // Validate password length
         if (password.length < 6) {
             setError("Password must contain at least 6 characters.");
             return;
         }
 
-        // Check whether passwords match
         if (password !== confirmPassword) {
             setError("Passwords do not match.");
             return;
@@ -52,30 +61,30 @@ const ResetPassword = () => {
 
         setError("");
         setMessage("");
+        setSubmitting(true);
 
-        // Password update logic will go here.
-        // Later, connect this to Supabase.
+        const { error: updateError } = await supabase.auth.updateUser({
+            password,
+        });
 
-        console.log("Password validation successful.");
+        setSubmitting(false);
 
-        setMessage("Password validation successful!");
+        if (updateError) {
+            setError(getResetErrorMessage(updateError));
+            return;
+        }
 
-        // After successfully updating the password:
-        // navigate("/login");
+        setMessage("Password updated successfully! Redirecting to login...");
+        setTimeout(() => navigate("/login"), 1500);
     }
 
     return (
         <div className="reset-password-container">
-
             <h1>Reset Password</h1>
 
             <span>Enter your new password below</span>
 
-            <form
-                onSubmit={handleSubmit}
-                className="reset-password-form"
-            >
-
+            <form onSubmit={handleSubmit} className="reset-password-form">
                 <div className="input-box">
                     <input
                         type="password"
@@ -98,24 +107,17 @@ const ResetPassword = () => {
                     />
                 </div>
 
-                {error && (
-                    <p className="error-message">{error}</p>
-                )}
+                {error && <p className="error-message">{error}</p>}
+                {message && <p className="success-message">{message}</p>}
 
-                {message && (
-                    <p className="success-message">{message}</p>
-                )}
-
-                <button type="submit">
-                    Reset Password
+                <button type="submit" disabled={submitting}>
+                    {submitting ? "Updating..." : "Reset Password"}
                 </button>
-
             </form>
 
             <span>
                 Remember your password? <Link to="/login">Back to Login</Link>
             </span>
-
         </div>
     );
 };

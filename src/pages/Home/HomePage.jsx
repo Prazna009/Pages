@@ -21,7 +21,13 @@ function stripHtml(value = '') {
 export default function HomePage() {
   const navigate = useNavigate();
   const { entries } = useEntries();
-  const { keepsakes, settings, upsertKeepsake } = useKeepsakes();
+  const {
+    keepsakes,
+    settings,
+    upsertKeepsake,
+    uploadKeepsakePhoto,
+    removeKeepsakePhoto,
+  } = useKeepsakes();
 
   const todayKey = todayLocal();
   const todayDate = useMemo(() => parseDateKey(todayKey), [todayKey]);
@@ -100,14 +106,14 @@ export default function HomePage() {
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path
                 d="M5 19C6.5 11.5 11.5 6.5 19.5 4.5C18.5 12 13.5 17 5 19Z"
-                stroke="#6E7E5E"
+                stroke="var(--accent)"
                 strokeWidth="1.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
               <path
                 d="M4.5 19.5C9 15 13 11 17 7.5"
-                stroke="#2E3428"
+                stroke="var(--text-heading)"
                 strokeWidth="1.2"
                 strokeLinecap="round"
               />
@@ -178,6 +184,8 @@ export default function HomePage() {
           hasEntryToday={todayAppearance.hasEntry}
           settings={settings}
           onUpdate={upsertKeepsake}
+          onUploadPhoto={uploadKeepsakePhoto}
+          onRemovePhoto={removeKeepsakePhoto}
         />
 
         {/* 4. Gentle Month Strip Peek -> Moodboard */}

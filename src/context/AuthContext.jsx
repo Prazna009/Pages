@@ -1,55 +1,72 @@
-
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { supabase } from "../config/supabaseClient";
 
 // 1. Create Context
 const AuthContext = createContext(null);
 
 // 2. Create Provider
 export const AuthProvider = ({ children }) => {
+    const [session, setSession] = useState(null);
+    const [loading, setLoading] = useState(true);
 
-    // Check whether the user is already logged in
-    const [isLoggedIn, setIsLoggedIn] = useState(() => {
-        return localStorage.getItem("isLoggedIn") === "true";
-    });
+    useEffect(() => {
+        // Check if a user is already logged in when the app loads
+        supabase.auth.getSession().then(({ data: { session } }) => {
+            setSession(session);
+            setLoading(false);
+        });
 
-    // Retrieve saved user information
-    const [user, setUser] = useState(() => {
-      const savedUser = localStorage.getItem("authUser");
-      if (!savedUser) return null;
-      try {
-          return JSON.parse(savedUser);
-      } catch {
-          return null;
-      }
-    });
+        // Listen for future auth changes (login, logout, token refresh)
+        const {
+            data: { subscription },
+        } = supabase.auth.onAuthStateChange((_event, session) => {
+            setSession(session);
+            setLoading(false);
+        });
+
+        // Cleanup listener when component unmounts
+        return () => subscription.unsubscribe();
+    }, []);
+
+    // Sign up function
+    const signup = async (email, password, name) => {
+        const { data, error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+                data: { display_name: name },
+            },
+        });
+        return { data, error };
+    };
 
     // Login function
-    const login = (userData=null) => {
-        localStorage.setItem("isLoggedIn", "true");
-        localStorage.setItem("authUser", JSON.stringify(userData));
-
-        setIsLoggedIn(true);
-        setUser(userData);
+    const login = async (email, password) => {
+        const { data, error } = await supabase.auth.signInWithPassword({
+            email,
+            password,
+        });
+        return { data, error };
     };
 
     // Logout function
-    const logout = () => {
-        localStorage.removeItem("isLoggedIn");
-        localStorage.removeItem("authUser");
-
-        setIsLoggedIn(false);
-        setUser(null);
+    const logout = async () => {
+        const { error } = await supabase.auth.signOut();
+        return { error };
     };
 
-    // Share everything with child components
+    // Derived values (never out of sync!)
+    const user = session?.user ?? null;
+    const isLoggedIn = Boolean(user);
+
     return (
         <AuthContext.Provider
-            value={{ isLoggedIn, user, login, logout }}
+            value={{ session, user, isLoggedIn, loading, signup, login, logout }}
         >
             {children}
         </AuthContext.Provider>
     );
-}
+};
 
 // 3. Custom hook
 export function useAuth() {

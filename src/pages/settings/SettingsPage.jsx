@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { supabase } from '../../config/supabaseClient.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useEntries } from '../../context/EntriesContext.jsx';
 import { useKeepsakes } from '../../context/KeepsakeContext.jsx';
@@ -14,59 +15,111 @@ export default function SettingsPage() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const { clearEntries } = useEntries();
-  const { settings, updateSettings, resetAllLocalData } = useKeepsakes();
+  const {
+    settings,
+    updateSettings,
+    uploadProfilePhoto,
+    removeProfilePhoto,
+    flushPendingSaves,
+    resetAllLocalData,
+  } = useKeepsakes();
 
   const [toast, setToast] = useState('');
   const [showResetModal, setShowResetModal] = useState(false);
+  const [sendingReset, setSendingReset] = useState(false);
+  const [resetError, setResetError] = useState('');
+
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
-  const accountEmail = user?.email || 'user@example.com';
+  const accountEmail = user?.email || '';
   const greetingName = settings.displayName?.trim() || 'your';
 
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => setToast(''), 2600);
+    const timer = setTimeout(() => setToast(''), 2800);
     return () => clearTimeout(timer);
   }, [toast]);
 
   useEffect(() => {
     function handleKeyDown(e) {
       if (e.key !== 'Escape') return;
-      if (showResetModal) setShowResetModal(false);
-      if (showDeleteModal) setShowDeleteModal(false);
+      if (showResetModal && !sendingReset) setShowResetModal(false);
+      if (showDeleteModal && !deletingAccount) setShowDeleteModal(false);
     }
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [showResetModal, showDeleteModal]);
+  }, [showResetModal, showDeleteModal, sendingReset, deletingAccount]);
 
-  function handleSendResetLink() {
-    setShowResetModal(false);
-    setToast(`Reset instructions prepared for ${accountEmail}.`);
+  async function handleSendResetLink() {
+    if (!accountEmail) {
+      setResetError('No email address found for this account.');
+      return;
+    }
+
+    try {
+      setResetError('');
+      setSendingReset(true);
+
+      const { error } = await supabase.auth.resetPasswordForEmail(accountEmail, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+
+      if (error) throw error;
+
+      setShowResetModal(false);
+      setToast(`Password reset email sent to ${accountEmail}.`);
+    } catch (err) {
+      setResetError(err.message || 'Could not send reset email. Please try again.');
+    } finally {
+      setSendingReset(false);
+    }
   }
 
   function handleOpenResetForm() {
+    setResetError('');
     setShowResetModal(false);
     navigate('/reset-password');
   }
 
-  function handleLogout() {
-    logout();
+  async function handleLogout() {
+    await flushPendingSaves();
+    await logout();
     navigate('/login');
   }
 
   function handleOpenDeleteModal() {
     setDeleteConfirmText('');
+    setDeleteError('');
     setShowDeleteModal(true);
   }
 
-  function handleConfirmDelete(e) {
+  async function handleConfirmDelete(e) {
     e.preventDefault();
-    if (deleteConfirmText.trim() !== 'DELETE') return;
-    resetAllLocalData();
-    clearEntries();
-    logout();
-    navigate('/login');
+    if (deleteConfirmText.trim() !== 'DELETE' || deletingAccount) return;
+
+    try {
+      setDeleteError('');
+      setDeletingAccount(true);
+
+      const { data, error } = await supabase.functions.invoke('delete-account');
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      resetAllLocalData();
+      clearEntries();
+      await logout();
+      navigate('/login');
+    } catch (err) {
+      setDeleteError(
+        err.message ||
+          'Could not delete your account. Make sure the delete-account Edge Function is deployed.'
+      );
+    } finally {
+      setDeletingAccount(false);
+    }
   }
 
   return (
@@ -98,6 +151,8 @@ export default function SettingsPage() {
           settings={settings}
           email={accountEmail}
           onUpdate={updateSettings}
+          onUploadPhoto={uploadProfilePhoto}
+          onRemovePhoto={removeProfilePhoto}
           onNotify={setToast}
         />
 
@@ -108,13 +163,16 @@ export default function SettingsPage() {
         <SettingsCard eyebrow="04 · Account" meta="Password & session">
           <SettingRow
             label="Reset password"
-            description="Send a reset link or jump straight to the password reset page."
+            description="Email yourself a password reset link or update your password now."
             bordered
           >
             <button
               type="button"
               className="pg-btn pg-btn-secondary"
-              onClick={() => setShowResetModal(true)}
+              onClick={() => {
+                setResetError('');
+                setShowResetModal(true);
+              }}
             >
               Reset password
             </button>
@@ -139,7 +197,7 @@ export default function SettingsPage() {
             <div className="pg-set-row-copy">
               <div className="pg-danger-title">Delete account</div>
               <p className="pg-set-row-desc">
-                Permanently remove your local account data, keepsakes, and preferences. This cannot be undone.
+                Permanently remove your account, journal entries, keepsakes, and photos. This cannot be undone.
               </p>
             </div>
             <button
@@ -165,19 +223,21 @@ export default function SettingsPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="pg-reset-title"
-          onClick={() => setShowResetModal(false)}
+          onClick={() => !sendingReset && setShowResetModal(false)}
         >
           <div className="pg-modal-card" onClick={(e) => e.stopPropagation()}>
             <h3 id="pg-reset-title" className="pg-modal-title">
               Reset password
             </h3>
             <p className="pg-modal-desc">
-              A reset link will be wired to Supabase for <strong>{accountEmail}</strong>. For now, you can preview the confirmation toast or open the reset password page.
+              We&apos;ll send a password reset link to <strong>{accountEmail}</strong>. You can also jump straight to the reset page while signed in.
             </p>
+            {resetError && <p className="pg-modal-desc pg-inline-error">{resetError}</p>}
             <div className="pg-modal-actions">
               <button
                 type="button"
                 className="pg-btn pg-btn-text"
+                disabled={sendingReset}
                 onClick={() => setShowResetModal(false)}
               >
                 Cancel
@@ -185,6 +245,7 @@ export default function SettingsPage() {
               <button
                 type="button"
                 className="pg-btn pg-btn-secondary"
+                disabled={sendingReset}
                 onClick={handleOpenResetForm}
               >
                 Open reset page
@@ -192,9 +253,10 @@ export default function SettingsPage() {
               <button
                 type="button"
                 className="pg-btn pg-btn-primary"
+                disabled={sendingReset}
                 onClick={handleSendResetLink}
               >
-                Send reset link
+                {sendingReset ? 'Sending...' : 'Send reset link'}
               </button>
             </div>
           </div>
@@ -207,7 +269,7 @@ export default function SettingsPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="pg-delete-title"
-          onClick={() => setShowDeleteModal(false)}
+          onClick={() => !deletingAccount && setShowDeleteModal(false)}
         >
           <form
             className="pg-modal-card"
@@ -218,7 +280,7 @@ export default function SettingsPage() {
               Delete your account?
             </h3>
             <p className="pg-modal-desc">
-              This clears your locally saved keepsakes, notes, drafts, and settings and signs you out. Type <strong>DELETE</strong> below to confirm.
+              This permanently deletes your account, entries, keepsakes, sticky notes, and stored photos. Type <strong>DELETE</strong> below to confirm.
             </p>
             <input
               type="text"
@@ -226,12 +288,15 @@ export default function SettingsPage() {
               placeholder="Type DELETE"
               value={deleteConfirmText}
               onChange={(e) => setDeleteConfirmText(e.target.value)}
+              disabled={deletingAccount}
               autoFocus
             />
+            {deleteError && <p className="pg-modal-desc pg-inline-error">{deleteError}</p>}
             <div className="pg-modal-actions">
               <button
                 type="button"
                 className="pg-btn pg-btn-secondary"
+                disabled={deletingAccount}
                 onClick={() => setShowDeleteModal(false)}
               >
                 Cancel
@@ -239,9 +304,9 @@ export default function SettingsPage() {
               <button
                 type="submit"
                 className="pg-btn pg-btn-danger"
-                disabled={deleteConfirmText.trim() !== 'DELETE'}
+                disabled={deleteConfirmText.trim() !== 'DELETE' || deletingAccount}
               >
-                Delete permanently
+                {deletingAccount ? 'Deleting...' : 'Delete permanently'}
               </button>
             </div>
           </form>

@@ -1,16 +1,19 @@
-import React from "react";
+
 import { Navigate, Outlet } from "react-router-dom";
-import { useAuth } from "../context/AuthContext.jsx";
+import { useAuth } from "../context/AuthContext";
 
-const ProtectedRoute = () => {
+export default function ProtectedRoute() {
+    const { isLoggedIn, loading } = useAuth();
 
-  const { isLoggedIn } = useAuth();
+    // Wait for Supabase to finish checking the session
+    if (loading) {
+        return <div>Loading...</div>;
+    }
 
-  if (!isLoggedIn) {
-    return <Navigate to="/login" replace />;
-  }
+    // Redirect only after authentication is checked
+    if (!isLoggedIn) {
+        return <Navigate to="/login" replace />;
+    }
 
-  return <Outlet />;
+    return <Outlet />;
 }
-
-export default ProtectedRoute;

@@ -1,9 +1,46 @@
-.auth-layout{
-    min-height: 100vh;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding:24px;
-    background-color: #fbf7f4;
+.auth-layout {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(ellipse 55% 45% at 15% 15%, rgba(179, 223, 232, 0.45) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 45% at 88% 12%, rgba(245, 174, 194, 0.35) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 45% at 80% 90%, rgba(209, 204, 235, 0.4) 0%, transparent 70%),
+    radial-gradient(ellipse 45% 40% at 12% 88%, rgba(180, 208, 148, 0.3) 0%, transparent 70%);
+}
+
+html[data-theme='dark'] .auth-layout {
+  background-image:
+    radial-gradient(ellipse 55% 45% at 15% 15%, rgba(152, 193, 233, 0.14) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 45% at 88% 12%, rgba(245, 174, 194, 0.1) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 45% at 80% 90%, rgba(209, 204, 235, 0.1) 0%, transparent 70%);
+}
+
+/* Shared feedback banners for auth forms */
+.auth-layout .error-message {
+  margin: 0 0 14px;
+  padding: 9px 12px;
+  border-radius: 6px;
+  background-color: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.auth-layout .success-message {
+  margin: 0 0 14px;
+  padding: 9px 12px;
+  border-radius: 6px;
+  background-color: var(--calm-soft);
+  border: 1px solid var(--craft-green);
+  color: var(--text-heading);
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  line-height: 1.4;
 }

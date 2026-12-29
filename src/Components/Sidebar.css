@@ -113,8 +113,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--calm-color, #bfd3c1);
-  color: #2e3428;
+  background-color: var(--calm-color, #b4d094);
+  color: #232b36;
   font-family: var(--font-heading);
   font-size: 0.94rem;
   font-weight: 600;

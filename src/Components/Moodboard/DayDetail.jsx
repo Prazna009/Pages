@@ -13,12 +13,15 @@ export default function DayDetail({
   onClose,
   onOpenEntry,
   onUpdateKeepsake,
+  onUploadPhoto,
+  onRemovePhoto,
 }) {
   const [editing, setEditing] = useState(false);
   const [eventText, setEventText] = useState(keepsake?.canonEvent || '');
-  const [eventIcon, setEventIcon] = useState(keepsake?.canonIcon || '⭐');
   const [songUrl, setSongUrl] = useState(keepsake?.songUrl || '');
   const [photoCaption, setPhotoCaption] = useState(keepsake?.photoCaption || '');
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [photoError, setPhotoError] = useState('');
 
   useEffect(() => {
     function onKey(e) {
@@ -36,7 +39,6 @@ export default function DayDetail({
     e.preventDefault();
     onUpdateKeepsake(dateKey, {
       canonEvent: eventText.trim(),
-      canonIcon: eventIcon,
       songUrl: songUrl.trim(),
       photoCaption: photoCaption.trim(),
     });
@@ -49,13 +51,32 @@ export default function DayDetail({
     });
   }
 
-  function handlePhotoPick(e) {
+  async function handlePhotoPick(e) {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
-    if (keepsake?.photo && keepsake.photo.startsWith('blob:')) {
-      URL.revokeObjectURL(keepsake.photo);
+    try {
+      setPhotoError('');
+      setUploadingPhoto(true);
+      await onUploadPhoto(dateKey, file);
+    } catch (err) {
+      setPhotoError(err.message || 'Could not upload photo.');
+    } finally {
+      setUploadingPhoto(false);
     }
-    onUpdateKeepsake(dateKey, { photo: URL.createObjectURL(file) });
+  }
+
+  async function handleRemovePhoto() {
+    try {
+      setPhotoError('');
+      setUploadingPhoto(true);
+      await onRemovePhoto(dateKey);
+      setPhotoCaption('');
+    } catch (err) {
+      setPhotoError(err.message || 'Could not remove photo.');
+    } finally {
+      setUploadingPhoto(false);
+    }
   }
 
   return (
@@ -109,7 +130,7 @@ export default function DayDetail({
           {keepsake?.canonEvent && (
             <div className="mb-detail-box mb-detail-event">
               <span className="mb-detail-emoji" aria-hidden="true">
-                {keepsake.canonIcon || '⭐'}
+                ⭐
               </span>
               <div>
                 <p className="mb-detail-label">Moment</p>
@@ -193,22 +214,8 @@ export default function DayDetail({
           {editing && (
             <form className="mb-quick-form" onSubmit={handleSaveQuick}>
               <div className="mb-quick-row">
-                <label className="mb-quick-label">Event or celebration</label>
+                <label className="mb-quick-label">One-line moment</label>
                 <div className="mb-quick-inline">
-                  <button
-                    type="button"
-                    className={`mb-icon-toggle ${eventIcon === '⭐' ? 'active' : ''}`}
-                    onClick={() => setEventIcon('⭐')}
-                  >
-                    ⭐
-                  </button>
-                  <button
-                    type="button"
-                    className={`mb-icon-toggle ${eventIcon === '🎉' ? 'active' : ''}`}
-                    onClick={() => setEventIcon('🎉')}
-                  >
-                    🎉
-                  </button>
                   <input
                     type="text"
                     placeholder='e.g. "Got my first internship"'
@@ -238,9 +245,25 @@ export default function DayDetail({
                 <label className="mb-quick-label">Photo &amp; caption</label>
                 <div className="mb-quick-inline">
                   <label className="mb-upload-chip">
-                    📷 {keepsake?.photo ? 'Replace' : 'Add photo'}
-                    <input type="file" accept="image/*" hidden onChange={handlePhotoPick} />
+                    📷 {uploadingPhoto ? 'Uploading...' : keepsake?.photo ? 'Replace' : 'Add photo'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      hidden
+                      disabled={uploadingPhoto}
+                      onChange={handlePhotoPick}
+                    />
                   </label>
+                  {keepsake?.photo && (
+                    <button
+                      type="button"
+                      className="pg-btn-ghost"
+                      disabled={uploadingPhoto}
+                      onClick={handleRemovePhoto}
+                    >
+                      Remove
+                    </button>
+                  )}
                   <input
                     type="text"
                     placeholder="Short caption..."
@@ -248,6 +271,7 @@ export default function DayDetail({
                     onChange={(e) => setPhotoCaption(e.target.value)}
                   />
                 </div>
+                {photoError && <p className="mb-detail-label">{photoError}</p>}
               </div>
 
               <div className="mb-quick-actions">

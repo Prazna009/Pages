@@ -4,31 +4,13 @@ import { formatShortDate, parseSongUrl } from '../../utils/moodboard.js';
 import './Keepsake.css';
 
 /** One-line highlight / celebration input (clean editorial underline) */
-export function CanonSlot({ value, icon = '⭐', onChange }) {
+export function CanonSlot({ value, onChange }) {
   return (
     <div className="pin-field">
       <div className="pin-field-head">
         <label className="pin-field-label" htmlFor="today-moment-input">
-          <span aria-hidden="true">{icon}</span> One-line moment
+          <span aria-hidden="true">⭐</span> One-line moment
         </label>
-        <div className="pin-icon-group" role="group" aria-label="Moment sticker">
-          <button
-            type="button"
-            className={`pin-emoji-btn ${icon === '⭐' ? 'active' : ''}`}
-            onClick={() => onChange({ canonIcon: '⭐' })}
-            title="Highlight"
-          >
-            ⭐
-          </button>
-          <button
-            type="button"
-            className={`pin-emoji-btn ${icon === '🎉' ? 'active' : ''}`}
-            onClick={() => onChange({ canonIcon: '🎉' })}
-            title="Celebration"
-          >
-            🎉
-          </button>
-        </div>
       </div>
 
       <input
@@ -44,23 +26,35 @@ export function CanonSlot({ value, icon = '⭐', onChange }) {
 }
 
 /** Tall 4:5 polaroid-feel photo dropzone (drag & drop or tap to upload) */
-export function PhotoSlot({ photo, caption, onChange }) {
+export function PhotoSlot({ photo, caption, onChange, onUploadPhoto, onRemovePhoto }) {
   const [dragging, setDragging] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
   const inputRef = useRef(null);
 
-  function applyFile(file) {
+  async function applyFile(file) {
     if (!file || !file.type.startsWith('image/')) return;
-    if (photo && photo.startsWith('blob:')) {
-      URL.revokeObjectURL(photo);
+    try {
+      setUploadError('');
+      setUploading(true);
+      await onUploadPhoto(file);
+    } catch (err) {
+      setUploadError(err.message || 'Could not upload photo.');
+    } finally {
+      setUploading(false);
     }
-    onChange({ photo: URL.createObjectURL(file) });
   }
 
-  function handleRemove() {
-    if (photo && photo.startsWith('blob:')) {
-      URL.revokeObjectURL(photo);
+  async function handleRemove() {
+    try {
+      setUploadError('');
+      setUploading(true);
+      await onRemovePhoto();
+    } catch (err) {
+      setUploadError(err.message || 'Could not remove photo.');
+    } finally {
+      setUploading(false);
     }
-    onChange({ photo: '', photoCaption: '' });
   }
 
   if (photo) {
@@ -72,6 +66,7 @@ export function PhotoSlot({ photo, caption, onChange }) {
             type="button"
             className="pin-photo-remove"
             onClick={handleRemove}
+            disabled={uploading}
             title="Remove photo"
             aria-label="Remove photo"
           >
@@ -85,6 +80,7 @@ export function PhotoSlot({ photo, caption, onChange }) {
           value={caption}
           onChange={(e) => onChange({ photoCaption: e.target.value })}
         />
+        {uploadError && <p className="pin-link-note">{uploadError}</p>}
       </div>
     );
   }
@@ -104,22 +100,27 @@ export function PhotoSlot({ photo, caption, onChange }) {
         setDragging(false);
         applyFile(e.dataTransfer.files?.[0]);
       }}
-      onClick={() => inputRef.current?.click()}
+      onClick={() => !uploading && inputRef.current?.click()}
       onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') inputRef.current?.click();
+        if ((e.key === 'Enter' || e.key === ' ') && !uploading) inputRef.current?.click();
       }}
     >
       <span className="pin-drop-emoji" aria-hidden="true">
         📷
       </span>
-      <span className="pin-drop-title">Pic of the day</span>
-      <span className="pin-drop-hint">Drop or tap to add</span>
+      <span className="pin-drop-title">{uploading ? 'Uploading...' : 'Pic of the day'}</span>
+      <span className="pin-drop-hint">
+        {uploadError || 'Drop or tap to add'}
+      </span>
       <input
         ref={inputRef}
         type="file"
         accept="image/*"
         hidden
-        onChange={(e) => applyFile(e.target.files?.[0])}
+        onChange={(e) => {
+          applyFile(e.target.files?.[0]);
+          e.target.value = '';
+        }}
       />
     </div>
   );
@@ -188,6 +189,8 @@ export default function Keepsake({
   hasEntryToday,
   settings,
   onUpdate,
+  onUploadPhoto,
+  onRemovePhoto,
 }) {
   const current = keepsake || {
     date: dateKey,
@@ -195,7 +198,6 @@ export default function Keepsake({
     photoCaption: '',
     songUrl: '',
     canonEvent: '',
-    canonIcon: '⭐',
     colorMood: '',
   };
 
@@ -224,6 +226,8 @@ export default function Keepsake({
               photo={current.photo || ''}
               caption={current.photoCaption || ''}
               onChange={handlePatch}
+              onUploadPhoto={(file) => onUploadPhoto(dateKey, file)}
+              onRemovePhoto={() => onRemovePhoto(dateKey)}
             />
           )}
 
@@ -231,7 +235,6 @@ export default function Keepsake({
             {settings.showCanonSlot && (
               <CanonSlot
                 value={current.canonEvent || ''}
-                icon={current.canonIcon || '⭐'}
                 onChange={handlePatch}
               />
             )}

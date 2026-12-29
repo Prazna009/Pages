@@ -1,6 +1,8 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 
+import { useAuth } from "./AuthContext.jsx";
+
 import {
     getEntries,
     createEntry,
@@ -16,27 +18,59 @@ export function EntriesProvider({ children }) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    // Load entries when the app opens
+    // Get the currently logged-in user
+    const { user, loading: authLoading } = useAuth();
+
+    const userId = user?.id ?? null;
+
+    // Load entries whenever the logged-in user changes
     useEffect(() => {
+
+        // Wait until Supabase finishes checking authentication
+        if (authLoading) return;
+
+        // If nobody is logged in, clear the entries
+        if (!userId) {
+            setEntries([]);
+            setError(null);
+            setLoading(false);
+            return;
+        }
+
+        let cancelled = false;
 
         async function loadEntries() {
             try {
+                setLoading(true);
+                setError(null);
+                setEntries([]);
+
                 const data = await getEntries();
 
-                setEntries(data);
-                setError(null);
+                if (!cancelled) {
+                    setEntries(data);
+                }
             }
             catch (err) {
-                setError(err.message || "Failed to load entries");
+                if (!cancelled) {
+                    setError(err.message || "Failed to load entries");
+                }
             }
             finally {
-                setLoading(false);
+                if (!cancelled) {
+                    setLoading(false);
+                }
             }
         }
 
         loadEntries();
 
-    }, []);
+        // Prevent an old request from updating the state
+        return () => {
+            cancelled = true;
+        };
+
+    }, [userId, authLoading]);
 
     // Add an entry
     async function addEntry(entryData) {
@@ -69,7 +103,7 @@ export function EntriesProvider({ children }) {
         );
     }
 
-    // Clear in-memory entries (e.g. when deleting local account data)
+    // Clear in-memory entries
     function clearEntries() {
         setEntries([]);
     }

@@ -19,6 +19,8 @@ export default function MoodGrid({
   settings = {},
   onUpdateStickyNote,
   onUpdateKeepsake,
+  onUploadKeepsakePhoto,
+  onRemoveKeepsakePhoto,
   onOpenEntry,
 }) {
   const todayKey = todayLocal();
@@ -234,6 +236,8 @@ export default function MoodGrid({
             onOpenEntry(dateKey, existingEntry);
           }}
           onUpdateKeepsake={onUpdateKeepsake}
+          onUploadPhoto={onUploadKeepsakePhoto}
+          onRemovePhoto={onRemoveKeepsakePhoto}
         />
       )}
     </section>
